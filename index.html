@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    
+    <style>
+         body {
+    font-family: 'Times New Roman', Times, serif, sans-serif;
+    background: #fff;
+    margin: 0;
+    padding: 30px 100px 30px 100px; 
+    
+  }
+  .container {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    margin-right: auto;
+    
+    
+  }
+
+  .panel {
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  input {
+    padding: 8px;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+
+  button {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .response {
+    width: 520px;
+    display: flex;
+    flex-direction: column;
+    
+  }
+  
+  .response-title {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .response label {
+    margin-bottom: 6px;
+    font-weight: bold;
+  }
+
+  textarea {
+    height: 560px;
+    resize: none;
+    padding: 12px;
+    font-size: 13px;
+    font-family: monospace;
+  }
+  .block:not(:last-child) {
+    margin-bottom: 20px;
+  }
+
+  
+    </style>
+</head>
+<body>
+
+<h1 class="title"></h1>
+
+  <div class="container">
+    
+    <div class="panel">
+
+      <div class="block">
+        <input id="idInstance" placeholder="idInstance">
+        <input id="apiToken" placeholder="ApiTokenInstance">
+        <button id="getSettingsBtn">getSettings</button>
+        <button id="getStateBtn">getStateInstance</button>
+      </div>
+
+      <div class="block">
+        <input id="chatId" placeholder="79503101104">
+        <input id="message" placeholder="Текст">
+        <button id="sendMessageBtn">sendMessage</button>
+      </div>
+
+      <div class="block">
+        <input id="fileChatId" placeholder="79503101104">
+        <input id="fileUrl" placeholder="https://example.com/file.jpg">
+        <input id="fileName" placeholder="file.jpg">
+        <button id="sendFileBtn">sendFileByUrl</button>
+      </div>
+
+    </div>
+
+    
+    <div class="response">
+      <label>Ответ:</label>
+      <textarea id="response" readonly></textarea>
+    </div>
+  </div>
+
+  
+
+</body>
+<script>
+    console.log("JavaScript подключен")
+    const getStateBtn= document.getElementById('getStateBtn');
+    const idInstanceInput = document.getElementById('idInstance');
+    const chatIdInput = document.getElementById('chatId');
+    const messageInput = document.getElementById('message');
+    const sendMessageBtn = document.getElementById('sendMessageBtn');
+    
+    sendMessageBtn.addEventListener('click', function(){
+        const idInstance= idInstanceInput.value;
+        const apiTokenValue= document.getElementById('apiToken').value;
+        let phoneNumber = chatIdInput.value.trim();
+        phoneNumber = phoneNumber.replace(/\D/g, '')
+        const chatId= phoneNumber + "@c.us";
+        const message= messageInput.value;
+        const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiTokenValue}`;
+        const body = {
+            chatId: chatId,
+            message: message
+        };
+        const responseField = document.getElementById('response');
+        responseField.value="Отправка сообщения...";
+         fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+           
+        })
+            .then(res => res.json())
+            .then(data => {
+                responseField.value=JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                responseField.value="Ошибка: " + error;
+            });
+        console.log("idInstance:", idInstance);
+        console.log("apiToken:", apiTokenValue);
+        console.log("chatId:", chatId);
+        console.log("message:", message);
+
+    })
+    const getSettingsBtn = document.getElementById('getSettingsBtn');
+    const responseField = document.getElementById('response');
+    const apiTokenInput = document.getElementById(`apiToken`);
+    getSettingsBtn.addEventListener('click', function(){
+        const idInstance= idInstanceInput.value;
+        const apiTokenValue=apiTokenInput.value;
+        const url = `https://api.green-api.com/waInstance${idInstance}/getStateInstance/${apiTokenValue}`;
+        responseField.value="Загрузка...";
+         fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                responseField.value=JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                responseField.value="Ошибка: " + error;
+            });
+        console.log("idInstance:", idInstance);
+        console.log("apiToken:", apiTokenValue);
+
+    })
+    getStateBtn.addEventListener('click', function(){
+        const idInstance= idInstanceInput.value;
+        const apiTokenValue= apiTokenInput.value;
+        
+        const url = `https://api.green-api.com/waInstance${idInstance}/getStateInstance/${apiTokenValue}`;
+        responseField.value="Загрузка...";
+         fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                responseField.value=JSON.stringify(data, null, 2);
+            })
+            .catch(error => {
+                responseField.value="Ошибка: " + error;
+            });
+        console.log("idInstance:", idInstance);
+        console.log("apiToken:", apiTokenValue);
+
+    })
+const sendFileBtn = document.getElementById('sendFileBtn');
+const fileUrlInput = document.getElementById('fileUrl');
+const fileChatIdInput = document.getElementById('fileChatId');
+const fileNameInput = document.getElementById('fileName');
+
+sendFileBtn.addEventListener('click', function () {
+  console.log('sendFileByUrl CLICK');
+  const idInstance = idInstanceInput.value;
+  const apiTokenValue = apiTokenInput.value;
+  const fileUrl = fileUrlInput.value;
+
+  let phoneNumber = fileChatIdInput.value.trim();
+  phoneNumber = phoneNumber.replace(/\D/g, '');
+
+  const fileChatId = phoneNumber + '@c.us';
+  const fileName = fileNameInput.value;
+
+  const url = `https://api.green-api.com/waInstance${idInstance}/sendFileByUrl/${apiTokenValue}`;
+
+  responseField.value = "Отправка файла...";
+
+  fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      chatId: fileChatId,
+      urlFile: fileUrl,
+      fileName: fileName
+    })
+  })
+    .then(res => res.json())
+    .then(data => {
+      responseField.value = JSON.stringify(data, null, 2);
+    })
+    .catch(error => {
+      responseField.value = "Ошибка: " + error;
+    });
+});     
+        
+
+</script>
+</html>
